@@ -32,6 +32,7 @@ use Inane\Stdlib\{
     Json,
     Options,
     String\Inflector};
+use LogicException;
 use Psr\Http\Message\UriInterface;
 use Stringable;
 
@@ -46,7 +47,6 @@ use function http_build_query;
 use function in_array;
 use function is_null;
 use function str_replace;
-use function str_starts_with;
 use function strtolower;
 
 use const null;
@@ -88,6 +88,8 @@ class Request extends AbstractRequest implements Stringable {
 
     /**
      * strings to remove from property names
+     *
+     * @var list<string>
      */
     public static array $propertyClean = [
         'request_',
@@ -103,6 +105,8 @@ class Request extends AbstractRequest implements Stringable {
 
     /**
      * Attached Files
+     *
+     * @var array<string, mixed> Upload metadata, including nested arrays for multiple files.
      */
     protected array $files;
 
@@ -132,9 +136,6 @@ class Request extends AbstractRequest implements Stringable {
     public function __get(string $property): mixed {
         if (!$this->allowAllProperties && !in_array($property, $this->magicPropertiesAllowed, true)) throw new PropertyException($property, 10);
 
-        // TODO: Temp only => to upgrade implementations
-        if (str_starts_with($property, 'http')) throw new PropertyException($property, 20);
-
         return $this->properties->get($property);
     }
 
@@ -153,7 +154,7 @@ class Request extends AbstractRequest implements Stringable {
      * @return void
      *
      * @throws \Inane\Stdlib\Exception\RuntimeException
-     * @throws RuntimeException|JsonException If an error occurs during request initialization.
+     * @throws RuntimeException|JsonException If an error occurs during request initialisation.
      */
     public function __construct(
         null|string|HttpMethod   $method = null,
@@ -166,6 +167,7 @@ class Request extends AbstractRequest implements Stringable {
         bool                     $importApacheHeaders = false,
     ) {
         if ($importApacheHeaders) {
+            // Preserve supplied headers regardless of their capitalisation.
             foreach(function_exists('apache_request_headers') ? apache_request_headers() : [] as $header => $value) {
                 if (!array_any($headers, function(string|array $v, string $k) use ($header) {
                     return strtolower($k) === strtolower($header);
@@ -186,6 +188,8 @@ class Request extends AbstractRequest implements Stringable {
      * @since 0.6.3
      *
      * @return string uri
+     *
+     * @throws \RuntimeException If the URI cannot be retrieved or cast to a string.
      */
     public function __toString(): string {
         return $this->getUriString();
@@ -218,6 +222,7 @@ class Request extends AbstractRequest implements Stringable {
      */
     private function bootstrapSelf(): void {
         $data = [];
+        // Expose server entries using cleaned, camel-case property names.
         foreach($_SERVER as $key => $value) $data[$this->toCamelCase($key)] = $value;
 
         if ($this->allowAllProperties) $this->magicPropertiesAllowed = array_keys($data);
@@ -227,7 +232,14 @@ class Request extends AbstractRequest implements Stringable {
         $this->getQuery();
     }
 
-    private function toCamelCase($string): string {
+    /**
+     * Removes configured prefixes and camelises a server property name.
+     *
+     * @param string $string The server property name.
+     *
+     * @return string The cleaned, camel-case property name.
+     */
+    private function toCamelCase(string $string): string {
         $result = str_replace(static::$propertyClean, '', strtolower($string));
 
         return Inflector::camelise($result);
@@ -255,6 +267,7 @@ class Request extends AbstractRequest implements Stringable {
      * @param null|array          $headers An array of headers to set for the response. If null, default headers are used.
      *
      * @return Response The response object.
+     *
      * @throws RuntimeException
      */
     public function getResponse(?string $body = null, null|HttpStatus|int $status = null, ?array $headers = null): Response {
@@ -281,6 +294,7 @@ class Request extends AbstractRequest implements Stringable {
      */
     public function getPost(?string $param = null, ?string $default = null): Options {
         if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+            // Prefer parsed form data; otherwise decode the raw body as JSON at once.
             if (!isset($this->post)) $this->post = new Options((count($_POST) > 0 ? $_POST : Json::decode(file_get_contents('php://input'))) ?? []);
 
             if (!is_null($param)) return $this->post->get($param, $default);
@@ -298,8 +312,6 @@ class Request extends AbstractRequest implements Stringable {
      * @param null|string $default The default value to return if the specified parameter is not found.
      *
      * @return mixed The value of the specified query parameter, the complete query options, or the default value if the parameter is not found.
-     *
-     * @throws JsonException If the query object could not be initialised.
      */
     public function getQuery(?string $param = null, ?string $default = null): mixed {
         if (!isset($this->query)) $this->query = new Options($_GET);
@@ -343,5 +355,16 @@ class Request extends AbstractRequest implements Stringable {
      */
     public function getUriString(): string {
         return (string)$this->getUri();
+    }
+
+    /**
+     * Determines if the connection is secured with HTTPS.
+     *
+     * @return bool true if HTTPS is active, false otherwise
+     *
+     * @throws LogicException if the HTTPS status cannot be determined
+     */
+    public function isHTTPS(): bool {
+        return $this->https === 'on';
     }
 }
