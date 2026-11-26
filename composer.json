@@ -41,7 +41,7 @@
     },
     "minimum-stability": "dev",
     "require": {
-        "php": ">=8.5",
+        "php": ">=8.6",
         "ext-curl": "*",
         "ext-fileinfo": "*",
         "ext-simplexml": "*",
