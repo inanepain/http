@@ -6,6 +6,7 @@
  * Http client, request and response objects implementing psr-7 (message interfaces).
  *
  * $Id$
+ *
  * $Date$
  *
  * PHP version 8.5
@@ -16,8 +17,6 @@
  *
  * @license UNLICENSE
  * @license https://unlicense.org/UNLICENSE UNLICENSE
- *
- * _version_ $version
  */
 
 declare(strict_types=1);
@@ -28,7 +27,7 @@ use Inane\Stdlib\Exception\RuntimeException as InaneRuntimeException;
 
 /**
  * RuntimeException
- * 
+ *
  * @version 0.3.0
  */
 class RuntimeException extends InaneRuntimeException {

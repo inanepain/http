@@ -6,6 +6,7 @@
  * Http client, request and response objects implementing psr-7 (message interfaces).
  *
  * $Id$
+ *
  * $Date$
  *
  * PHP version 8.5
@@ -16,8 +17,6 @@
  *
  * @license UNLICENSE
  * @license https://unlicense.org/UNLICENSE UNLICENSE
- *
- * _version_ $version
  */
 
 namespace Inane\Http\Exception;
@@ -28,7 +27,7 @@ use Inane\Stdlib\Exception\Exception;
  * PropertyException
  *
  * Adds Getters / Setters via magic get / set methods
- * 
+ *
  * @version 0.1.0
  */
 class PropertyException extends Exception {
