@@ -43,6 +43,7 @@ use function in_array;
 use function is_array;
 use function is_int;
 use function is_numeric;
+use function round;
 
 use const null;
 
@@ -52,7 +53,7 @@ use const null;
  * HTTP Response to a request.
  * Generally with data in the body.
  *
- * @version 0.6.3
+ * @version $Version$
  */
 class Response extends Message implements ResponseInterface, Stringable {
     public static int $rm = 4;
@@ -390,10 +391,13 @@ class Response extends Message implements ResponseInterface, Stringable {
      * @return int kbSec
      */
     public function getBandwidth(): int {
+        // No delay between chunks means the download is not limited.
+        if ($this->_sleep === 0) return 0;
+
         $chunkSize = 16 * 1024; // 16 KB
         $bytesPerSecond = $chunkSize / ($this->_sleep / 1_000_000);
 
-        return ($bytesPerSecond * static::$rm) / 1024;
+        return (int)round(($bytesPerSecond * static::$rm) / 1024);
         // return ($bytesPerSecond * 8) / 1024;
         // return ($bytesPerSecond) / 1024;
 

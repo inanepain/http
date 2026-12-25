@@ -25,6 +25,8 @@ new \Inane\Http\Response()->setStatus('NotFound'); // HttpStatus, int or case na
 
 == Headers
 
+`Request::getAccept()` returns the preferred of `text/html`, `application/json` and `application/xml` from the `Accept` header, with `text/html` as the fallback.
+
 Header names are case-insensitive. The PSR-7 `with*` methods return a new instance.
 
 [source,php]

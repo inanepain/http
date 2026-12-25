@@ -47,6 +47,8 @@ use function in_array;
 use function is_null;
 use function str_replace;
 use function strtolower;
+use function trim;
+use function usort;
 
 use const null;
 use const true;
@@ -54,7 +56,7 @@ use const true;
 /**
  * Request
  *
- * @version 0.6.6
+ * @version $Version$
  */
 class Request extends AbstractRequest implements Stringable {
     /**
@@ -250,12 +252,34 @@ class Request extends AbstractRequest implements Stringable {
      * @return string The accepted content type, either 'application/json', 'application/xml', or 'text/html'.
      */
     public function getAccept(): string {
-        $accept = explode(',', $this->accept);
-        $type = 'text/html';
-        if (in_array('application/json', $accept) || in_array('*/*', $accept)) $type = 'application/json';
-        elseif (in_array('application/xml', $accept)) $type = 'application/xml';
+        $header = $this->getHeaderLine('Accept') ?: $this->accept ?: (string)($_SERVER['HTTP_ACCEPT'] ?? '');
 
-        return $type;
+        $ranges = [];
+        foreach(explode(',', $header) as $range) {
+            $parameters = explode(';', strtolower($range));
+            $quality = 1.0;
+            foreach($parameters as $parameter) {
+                [$name, $value] = explode('=', trim($parameter), 2) + [1 => ''];
+                if ($name === 'q') $quality = (float)$value;
+            }
+            // A quality of zero marks a type the client refuses.
+            if ($quality > 0) $ranges[] = [trim($parameters[0]), $quality];
+        }
+
+        // Highest quality first, equal qualities keep the client's order.
+        usort($ranges, static fn(array $a, array $b): int => $b[1] <=> $a[1]);
+
+        foreach($ranges as [$type]) {
+            $match = match ($type) {
+                'text/html', 'application/xhtml+xml' => 'text/html',
+                'application/json', '*/*'            => 'application/json',
+                'application/xml', 'text/xml'        => 'application/xml',
+                default                              => null,
+            };
+            if ($match !== null) return $match;
+        }
+
+        return 'text/html';
     }
 
     /**

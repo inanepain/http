@@ -31,6 +31,9 @@
 :revremark: -dev
 
 * fix: Fixes a few minor issues in `Request`.
+* fix: `Request::getAccept` reads the `Accept` header and honours quality values.
+* fix: `Response::getBandwidth` returns 0 for unthrottled downloads instead of throwing.
+* fix: `Client::sendRequest` accepts any PSR-7 request.
 * update: PHPDoc updates in  `Request`.
 * *update*: PHP 8.6 or later and `ext-simplexml` are now required.
 * *breaking*: `HttpStatus` is an `int` backed enum; `code()` is replaced by `value`, `message()` is now `title()` and `description()` is now `message()`.

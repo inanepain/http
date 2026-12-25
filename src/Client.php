@@ -104,7 +104,7 @@ use const CURLOPT_XFERINFOFUNCTION;
  *
  * @link    file:///Users/philip/Temp/mime/mt.php for mimetype updating
  *
- * @version 1.8.0
+ * @version $Version$
  */
 class Client implements SplSubject, ClientInterface {
     //#region Properties
@@ -563,11 +563,13 @@ class Client implements SplSubject, ClientInterface {
                 'status'  => $statusCode,
                 'body'    => $body,
                 'headers' => $headers,
-            ] = $this->curlRequest((string)$request->getUri(), $request->getMethod(), $headers, $request->getBody()
-                ->getContents(), false);
+            ] = $this->curlRequest((string)$request->getUri(), $request->getMethod(), $headers, (string)$request->getBody(), false);
 
             // set the response
-            $response = $request->getResponse($body, $statusCode, $headers);
+            // Only our own requests carry a response of their own.
+            $response = $request instanceof Request
+                ? $request->getResponse($body, $statusCode, $headers)
+                : new Response($body, $statusCode, $headers);
         } catch (Throwable $th) {
             $response->setBody('Error: ' . $th->getMessage());
             $response->setStatus(HttpStatus::UnknownError);
