@@ -2,7 +2,27 @@
 
 How to show progress on downloads served using the *Http Client*.
 
+Attach an `SplObserver` to the client, then call `getProgress()` for the file name, bytes sent and file size.
+
+Progress is only reported for throttled downloads, i.e. when the `speed` given to `Response::setFile` is greater than `0`.
+
+.Log the progress of a served file.
 [source,php]
 ----
-// to be continued...
+class ProgressLogger implements SplObserver {
+    public function update(SplSubject $subject): void {
+        if ($subject instanceof \Inane\Http\Client) {
+            ['filename' => $file, 'progress' => $sent, 'total' => $total] = $subject->getProgress();
+            error_log("$file: $sent / $total bytes");
+        }
+    }
+}
+
+$client = new \Inane\Http\Client();
+$client->attach(new ProgressLogger());
+
+$response = new \Inane\Http\Request()->getResponse();
+$response->setFile('/path/to/archive.zip', force: true, speed: 2048);
+
+$client->send($response); // sends the file and exits
 ----

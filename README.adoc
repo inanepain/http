@@ -39,6 +39,11 @@
 composer require {pkg-id}
 ----
 
+.Requirements
+* PHP 8.6 or later
+* Extensions: `curl`, `fileinfo`, `simplexml`
+* `psr/http-message`, `psr/http-client`, `inanepain/file` and `inanepain/stdlib` (installed by Composer)
+
 :leveloffset!:
 
 <<<
@@ -52,7 +57,34 @@ composer require {pkg-id}
 $client = new \Inane\Http\Client();
 $response = new \Inane\Http\Response();
 $response->setBody('{"title":"Example"}');
-$client->send($response);
+$client->send($response); // sends the response and exits
+----
+
+== Status Codes
+
+`HttpStatus` is an `int` backed enum.
+
+[source,php]
+----
+$status = \Inane\Http\HttpStatus::from(404);
+
+$status->value;     // 404
+$status->title();   // Not Found
+$status->message(); // long description
+
+new \Inane\Http\Response()->setStatus('NotFound'); // HttpStatus, int or case name
+----
+
+== Headers
+
+Header names are case-insensitive. The PSR-7 `with*` methods return a new instance.
+
+[source,php]
+----
+$response = new \Inane\Http\Response()->withHeader('Content-Type', 'application/json');
+
+$response->getHeaderLine('content-type');      // application/json
+$response->getHeaderObject('Content-Type');    // \Inane\Http\Header
 ----
 
 :leveloffset: +1
@@ -65,8 +97,8 @@ How to show progress on downloads *requested* using the *Http Client*.
 [source,php]
 ----
 class Package implements NotifyProgressInterface {
-    public function progress(int $download_total, int $downloaded, int $percent): void {
-        if ($percent === 100) {
+    public function progress(int $download_total, int $downloaded, float $percent): void {
+        if ($percent >= 100) {
             printf("\rDownloaded: %d bytes", $downloaded);
         } else {
             printf("\rDownloaded: %0.2f%% (%d / %d bytes)", $percent, $downloaded, $download_total);
@@ -74,10 +106,10 @@ class Package implements NotifyProgressInterface {
     }
 }
 
-$pkg = new Package('xxx');
+$pkg = new Package();
 
 $client = new \Inane\Http\Client();
-$request = new Request('GET', $pkg->getDataUrl());
+$request = new \Inane\Http\Request('GET', 'https://example.com/data.json');
 
 $client->registerProgressListener($pkg);
 
@@ -97,9 +129,29 @@ $json = $response->getBody()->getContents();
 
 How to show progress on downloads served using the *Http Client*.
 
+Attach an `SplObserver` to the client, then call `getProgress()` for the file name, bytes sent and file size.
+
+Progress is only reported for throttled downloads, i.e. when the `speed` given to `Response::setFile` is greater than `0`.
+
+.Log the progress of a served file.
 [source,php]
 ----
-// to be continued...
+class ProgressLogger implements SplObserver {
+    public function update(SplSubject $subject): void {
+        if ($subject instanceof \Inane\Http\Client) {
+            ['filename' => $file, 'progress' => $sent, 'total' => $total] = $subject->getProgress();
+            error_log("$file: $sent / $total bytes");
+        }
+    }
+}
+
+$client = new \Inane\Http\Client();
+$client->attach(new ProgressLogger());
+
+$response = new \Inane\Http\Request()->getResponse();
+$response->setFile('/path/to/archive.zip', force: true, speed: 2048);
+
+$client->send($response); // sends the file and exits
 ----
 
 :leveloffset!:

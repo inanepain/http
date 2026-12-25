@@ -6,8 +6,8 @@ How to show progress on downloads *requested* using the *Http Client*.
 [source,php]
 ----
 class Package implements NotifyProgressInterface {
-    public function progress(int $download_total, int $downloaded, int $percent): void {
-        if ($percent === 100) {
+    public function progress(int $download_total, int $downloaded, float $percent): void {
+        if ($percent >= 100) {
             printf("\rDownloaded: %d bytes", $downloaded);
         } else {
             printf("\rDownloaded: %0.2f%% (%d / %d bytes)", $percent, $downloaded, $download_total);
@@ -15,10 +15,10 @@ class Package implements NotifyProgressInterface {
     }
 }
 
-$pkg = new Package('xxx');
+$pkg = new Package();
 
 $client = new \Inane\Http\Client();
-$request = new Request('GET', $pkg->getDataUrl());
+$request = new \Inane\Http\Request('GET', 'https://example.com/data.json');
 
 $client->registerProgressListener($pkg);
 

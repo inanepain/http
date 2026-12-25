@@ -5,3 +5,8 @@
 ----
 composer require {pkg-id}
 ----
+
+.Requirements
+* PHP 8.6 or later
+* Extensions: `curl`, `fileinfo`, `simplexml`
+* `psr/http-message`, `psr/http-client`, `inanepain/file` and `inanepain/stdlib` (installed by Composer)

@@ -5,7 +5,34 @@
 $client = new \Inane\Http\Client();
 $response = new \Inane\Http\Response();
 $response->setBody('{"title":"Example"}');
-$client->send($response);
+$client->send($response); // sends the response and exits
+----
+
+== Status Codes
+
+`HttpStatus` is an `int` backed enum.
+
+[source,php]
+----
+$status = \Inane\Http\HttpStatus::from(404);
+
+$status->value;     // 404
+$status->title();   // Not Found
+$status->message(); // long description
+
+new \Inane\Http\Response()->setStatus('NotFound'); // HttpStatus, int or case name
+----
+
+== Headers
+
+Header names are case-insensitive. The PSR-7 `with*` methods return a new instance.
+
+[source,php]
+----
+$response = new \Inane\Http\Response()->withHeader('Content-Type', 'application/json');
+
+$response->getHeaderLine('content-type');      // application/json
+$response->getHeaderObject('Content-Type');    // \Inane\Http\Header
 ----
 
 include::usage-download-progress.adoc[leveloffset=+1]
