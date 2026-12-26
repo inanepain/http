@@ -28,7 +28,7 @@ use Inane\Stdlib\Exception\InvalidArgumentException as InaneInvalidArgumentExcep
 /**
  * InvalidArgumentException
  *
- * @version 0.3.0
+ * @version $Version$
  */
 class InvalidArgumentException extends InaneInvalidArgumentException {
 }

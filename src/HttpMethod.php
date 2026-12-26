@@ -26,7 +26,7 @@ namespace Inane\Http;
 /**
  * HttpMethod
  *
- * @version 0.9.0
+ * @version $Version$
  */
 enum HttpMethod: string {
     case Copy = 'COPY';

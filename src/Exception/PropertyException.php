@@ -28,7 +28,7 @@ use Inane\Stdlib\Exception\Exception;
  *
  * Adds Getters / Setters via magic get / set methods
  *
- * @version 0.1.0
+ * @version $Version$
  */
 class PropertyException extends Exception {
     protected $message = 'Property Invalid: `magic_property_name`'; // exception message

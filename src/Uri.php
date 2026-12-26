@@ -35,7 +35,7 @@ use function strtolower;
 /**
  * AbstractUri
  *
- * @version 0.6.2
+ * @version $Version$
  */
 class Uri implements UriInterface {
     /**

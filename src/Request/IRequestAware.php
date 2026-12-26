@@ -30,7 +30,7 @@ use Psr\Http\Message\RequestInterface;
  *
  * @deprecated use Psr\Http\Message\RequestInterface
  *
- * @version 0.5.0
+ * @version $Version$
  */
 interface IRequestAware {
     /**

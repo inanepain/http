@@ -28,7 +28,7 @@ use Inane\Stdlib\Exception\RuntimeException as InaneRuntimeException;
 /**
  * RuntimeException
  *
- * @version 0.3.0
+ * @version $Version$
  */
 class RuntimeException extends InaneRuntimeException {
     protected $code = 700;

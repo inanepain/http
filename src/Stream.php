@@ -55,7 +55,7 @@ use const true;
 /**
  * AbstractStream
  *
- * @version 0.5.1
+ * @version $Version$
  */
 class Stream implements StreamInterface, Stringable {
     /**

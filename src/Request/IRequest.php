@@ -28,7 +28,7 @@ namespace Inane\Http\Request;
  *
  * @deprecated Use Psr\Http\Message\RequestInterface
  *
- * @version 0.5.0
+ * @version $Version$
  */
 interface IRequest {
     public function getBody();

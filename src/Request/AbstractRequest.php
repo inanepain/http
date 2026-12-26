@@ -51,7 +51,7 @@ use const null;
 /**
  * Request
  *
- * @version 0.5.4
+ * @version $Version$
  */
 class AbstractRequest extends Message implements RequestInterface {
     /**

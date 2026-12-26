@@ -30,7 +30,7 @@ use Psr\Http\Message\{
 /**
  * Message
  *
- * @version 0.6.3
+ * @version $Version$
  */
 class Message implements MessageInterface {
     /**

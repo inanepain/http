@@ -37,7 +37,7 @@ use function strtolower;
  *
  * inane-fw
  *
- * @version 0.1.0
+ * @version $Version$
  */
 class Header implements Stringable {
     /**

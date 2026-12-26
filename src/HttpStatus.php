@@ -35,7 +35,7 @@ use Inane\Stdlib\Enum\CoreEnumTrait;
  *  - 4xx: Client Error
  *  - 5xx: Server Error
  *
- * @version 1.1.0
+ * @version $Version$
  */
 enum HttpStatus: int implements CoreEnumInterface {
     #region 1xx: Informational
