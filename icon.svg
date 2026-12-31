@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none">
+  <defs>
+    <linearGradient id="hg" x1="10" y1="8" x2="70" y2="72" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9ec5ff"/>
+      <stop offset="0.45" stop-color="#5b7cff"/>
+      <stop offset="1" stop-color="#3d4dff"/>
+    </linearGradient>
+  </defs>
+  <g stroke="url(#hg)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="40" cy="36" r="22"/>
+    <ellipse cx="40" cy="36" rx="10" ry="22"/>
+    <path d="M18 36 H62"/>
+    <path d="M22 26 H58"/>
+    <path d="M22 46 H58"/>
+    <path d="M24 58 Q40 70 56 58"/>
+    <path d="M36 68 V74 H44"/>
+    <path d="M28 32 L22 36 L28 40"/>
+    <path d="M34 28 L40 48"/>
+    <path d="M52 32 L58 36 L52 40"/>
+    <circle cx="12" cy="18" r="2.2" fill="url(#hg)" stroke="none"/>
+    <circle cx="70" cy="62" r="2.4" fill="url(#hg)" stroke="none"/>
+    <circle cx="66" cy="70" r="1.5" fill="url(#hg)" stroke="none"/>
+  </g>
+</svg>
